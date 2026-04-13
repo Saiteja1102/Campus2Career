@@ -207,7 +207,7 @@ export default function LandingPage() {
 
               {/* Global Network */}
               <motion.div
-                className="md:col-span-8 bg-gradient-to-br from-primary to-primary-dim text-white p-10 rounded-[2rem] shadow-lg flex items-center gap-10"
+                className="md:col-span-8 bg-gradient-to-br from-primary to-primary-dim text-white p-10 rounded-[2rem] shadow-lg flex flex-col md:flex-row items-center gap-10"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
@@ -303,7 +303,7 @@ export default function LandingPage() {
         <section className="py-24 bg-surface-container-low px-8">
           <div className="max-w-7xl mx-auto">
             <motion.div
-              className="flex justify-between items-end mb-16"
+              className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
@@ -375,27 +375,27 @@ export default function LandingPage() {
         </section>
 
         {/* ── CTA Section ──────────────────────────── */}
-        <section className="py-32 px-8">
+        <section className="py-24 md:py-32 px-4 md:px-8">
           <motion.div
-            className="max-w-5xl mx-auto bg-primary rounded-[3rem] p-16 text-center text-white relative overflow-hidden shadow-2xl"
+            className="max-w-5xl mx-auto bg-primary rounded-[2rem] md:rounded-[3rem] p-8 md:p-16 text-center text-white relative overflow-hidden shadow-2xl"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
             variants={scaleIn}
           >
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 to-transparent" />
-            <div className="relative z-10 space-y-8">
-              <h2 className="text-5xl font-extrabold font-headline">
+            <div className="relative z-10 space-y-6 md:space-y-8">
+              <h2 className="text-3xl md:text-5xl font-extrabold font-headline leading-tight">
                 Ready to start your curator journey?
               </h2>
-              <p className="text-xl text-primary-container max-w-2xl mx-auto">
+              <p className="text-lg md:text-xl text-primary-container max-w-2xl mx-auto">
                 Join thousands of students who have already bridged the gap between their
                 education and their dreams.
               </p>
-              <div className="pt-8">
+              <div className="pt-4 md:pt-8">
                 <Link
                   href={ROUTES.SIGNUP}
-                  className="bg-white text-primary px-12 py-5 rounded-full font-bold text-xl hover:scale-105 transition-all shadow-xl active:scale-95"
+                  className="bg-white text-primary px-8 py-4 md:px-12 md:py-5 rounded-full font-bold text-lg md:text-xl hover:scale-105 transition-all shadow-xl active:scale-95 inline-block"
                 >
                   Launch Your Career Now
                 </Link>

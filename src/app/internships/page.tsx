@@ -6,6 +6,7 @@ import Link from 'next/link';
 import DashboardSidebar from '@/components/layout/DashboardSidebar';
 import DashboardTopBar from '@/components/layout/DashboardTopBar';
 import supabase from '@/lib/supabase';
+import { useAuthStore } from '@/store/auth-store';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -31,6 +32,8 @@ const typeColors: Record<string, string> = {
 };
 
 export default function InternshipMarketplacePage() {
+  const { profile, firebaseUser } = useAuthStore();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [internships, setInternships] = useState<Internship[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -39,6 +42,10 @@ export default function InternshipMarketplacePage() {
   const [applying, setApplying] = useState<string | null>(null);
   const [applied, setApplied] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState('');
+
+  const userName = profile?.full_name || firebaseUser?.displayName || 'Student';
+  const userSubtitle = profile?.university || 'University';
+  const userImage = profile?.avatar_url || firebaseUser?.photoURL || undefined;
 
   const fetchInternships = useCallback(async () => {
     setLoading(true);
@@ -108,9 +115,18 @@ export default function InternshipMarketplacePage() {
 
   return (
     <div className="min-h-screen bg-surface">
-      <DashboardSidebar />
-      <main className="ml-64 min-h-screen flex flex-col">
-        <DashboardTopBar />
+      <DashboardSidebar
+        role={profile?.role || 'student'}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      <main className="lg:ml-64 min-h-screen flex flex-col">
+        <DashboardTopBar
+          userName={userName}
+          userSubtitle={userSubtitle}
+          userImage={userImage}
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
 
         {/* Toast */}
         {toast && (
@@ -119,10 +135,10 @@ export default function InternshipMarketplacePage() {
           </div>
         )}
 
-        <div className="p-8" style={{ background: 'radial-gradient(circle at top right, #b1efd8 0%, transparent 40%), radial-gradient(circle at bottom left, #f1d6ff 0%, transparent 40%)' }}>
+        <div className="p-4 md:p-8" style={{ background: 'radial-gradient(circle at top right, #b1efd8 0%, transparent 40%), radial-gradient(circle at bottom left, #f1d6ff 0%, transparent 40%)' }}>
           {/* Search & Filters */}
           <motion.section initial="hidden" animate="visible" variants={fadeUp} custom={0} className="max-w-7xl mx-auto mb-10">
-            <div className="flex flex-col md:flex-row items-end gap-4 glass-card p-6 rounded-[2rem] shadow-sm">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-end gap-4 glass-card p-4 md:p-6 rounded-2xl md:rounded-[2rem] shadow-sm">
               <div className="flex-1 w-full">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Search Opportunities</label>
                 <div className="relative">
@@ -130,25 +146,27 @@ export default function InternshipMarketplacePage() {
                   <input className="w-full pl-12 pr-4 py-4 bg-surface-container-lowest border-none rounded-2xl focus:ring-2 focus:ring-primary-fixed shadow-sm" placeholder="Title, company, or skill..." type="text" value={search} onChange={e => setSearch(e.target.value)} />
                 </div>
               </div>
-              <div className="w-full md:w-40">
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Work Type</label>
-                <select className="w-full px-4 py-4 bg-surface-container-lowest border-none rounded-2xl focus:ring-2 focus:ring-primary-fixed shadow-sm appearance-none" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
-                  <option value="all">All Types</option>
-                  <option value="remote">Remote</option>
-                  <option value="hybrid">Hybrid</option>
-                  <option value="onsite">On-site</option>
-                </select>
-              </div>
-              <div className="w-full md:w-40">
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Sort By</label>
-                <select className="w-full px-4 py-4 bg-surface-container-lowest border-none rounded-2xl focus:ring-2 focus:ring-primary-fixed shadow-sm appearance-none" value={sortBy} onChange={e => setSortBy(e.target.value as 'newest' | 'stipend')}>
-                  <option value="newest">Newest</option>
-                  <option value="stipend">Highest Stipend</option>
-                </select>
+              <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+                <div className="flex-1 sm:w-40">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Work Type</label>
+                  <select className="w-full px-4 py-4 bg-surface-container-lowest border-none rounded-2xl focus:ring-2 focus:ring-primary-fixed shadow-sm appearance-none" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+                    <option value="all">All Types</option>
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">On-site</option>
+                  </select>
+                </div>
+                <div className="flex-1 sm:w-40">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Sort By</label>
+                  <select className="w-full px-4 py-4 bg-surface-container-lowest border-none rounded-2xl focus:ring-2 focus:ring-primary-fixed shadow-sm appearance-none" value={sortBy} onChange={e => setSortBy(e.target.value as 'newest' | 'stipend')}>
+                    <option value="newest">Newest</option>
+                    <option value="stipend">Highest Stipend</option>
+                  </select>
+                </div>
               </div>
               <button
                 onClick={() => { setSearch(''); setTypeFilter('all'); setSortBy('newest'); }}
-                className="h-[60px] px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-2xl hover:bg-surface-container transition-colors"
+                className="h-[56px] lg:h-[60px] px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-2xl hover:bg-surface-container transition-colors"
               >
                 Reset
               </button>
@@ -158,7 +176,7 @@ export default function InternshipMarketplacePage() {
           {/* Results */}
           <motion.section initial="hidden" animate="visible" variants={fadeUp} custom={1} className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-headline font-extrabold text-on-surface">
+              <h2 className="text-2xl md:text-3xl font-headline font-extrabold text-on-surface">
                 {loading ? 'Loading...' : <>{filtered.length} <span className="text-primary-dim">Internship{filtered.length !== 1 ? 's' : ''}</span></>}
               </h2>
             </div>

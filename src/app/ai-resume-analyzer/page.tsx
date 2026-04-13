@@ -100,7 +100,7 @@ export default function AIResumeAnalyzerPage() {
   return (
     <>
       <Navbar />
-      <main className="max-w-5xl mx-auto px-8 py-12 min-h-[calc(100vh-160px)]">
+      <main className="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12 min-h-[calc(100vh-160px)]">
         {showBackToDashboard && (
           <button
             onClick={() => router.push('/dashboard/student')}
@@ -110,12 +110,12 @@ export default function AIResumeAnalyzerPage() {
             Back to Dashboard
           </button>
         )}
-        <div className="mb-12 text-center">
-          <div className="inline-flex items-center gap-2 bg-primary-container/30 px-4 py-2 rounded-full text-sm font-semibold text-primary mb-4">
+        <div className="mb-10 md:mb-12 text-center">
+          <div className="inline-flex items-center gap-2 bg-primary-container/30 px-4 py-2 rounded-full text-xs md:text-sm font-semibold text-primary mb-4">
             <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>AI-Powered Analysis
           </div>
-          <h1 className="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Resume Analyzer</h1>
-          <p className="text-on-surface-variant text-lg max-w-xl mx-auto">Get instant AI-powered feedback to optimize your resume for top internships.</p>
+          <h1 className="font-headline text-3xl md:text-4xl font-extrabold text-on-surface tracking-tight mb-2">Resume Analyzer</h1>
+          <p className="text-on-surface-variant text-base md:text-lg max-w-xl mx-auto">Get instant AI-powered feedback to optimize your resume for top internships.</p>
         </div>
 
         {error && (
@@ -128,7 +128,7 @@ export default function AIResumeAnalyzerPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             {/* Upload Area */}
             <div
-              className={`bg-white rounded-[2rem] p-12 shadow-sm border-2 border-dashed transition-colors text-center cursor-pointer ${
+              className={`bg-white rounded-2xl md:rounded-[2rem] p-8 md:p-12 shadow-sm border-2 border-dashed transition-colors text-center cursor-pointer ${
                 file ? 'border-primary bg-primary-container/5' : 'border-primary-container hover:border-primary/50'
               }`}
               onClick={() => inputRef.current?.click()}
@@ -145,16 +145,16 @@ export default function AIResumeAnalyzerPage() {
 
               {file ? (
                 <>
-                  <div className="w-20 h-20 bg-primary-container/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <span className="material-symbols-outlined text-primary text-4xl">description</span>
+                  <div className="w-16 h-16 md:w-20 md:h-20 bg-primary-container/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <span className="material-symbols-outlined text-primary text-3xl md:text-4xl">description</span>
                   </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface mb-2">{file.name}</h3>
-                  <p className="text-on-surface-variant text-sm mb-6">{(file.size / 1024).toFixed(1)} KB</p>
-                  <div className="flex gap-4 justify-center">
+                  <h3 className="font-headline text-lg md:text-xl font-bold text-on-surface mb-2">{file.name}</h3>
+                  <p className="text-on-surface-variant text-xs md:text-sm mb-6">{(file.size / 1024).toFixed(1)} KB</p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                     <button
                       onClick={(e) => { e.stopPropagation(); analyzeResume(); }}
                       disabled={loading}
-                      className="bg-primary text-on-primary px-8 py-3 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform disabled:opacity-60 disabled:hover:scale-100"
+                      className="w-full sm:w-auto bg-primary text-on-primary px-8 py-3 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform disabled:opacity-60 disabled:hover:scale-100"
                     >
                       {loading ? (
                         <span className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export default function AIResumeAnalyzerPage() {
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); resetAnalysis(); }}
-                      className="bg-surface-container text-on-surface px-8 py-3 rounded-full font-bold hover:bg-surface-container-high transition-colors"
+                      className="w-full sm:w-auto bg-surface-container text-on-surface px-8 py-3 rounded-full font-bold hover:bg-surface-container-high transition-colors"
                     >
                       Change File
                     </button>
@@ -175,10 +175,10 @@ export default function AIResumeAnalyzerPage() {
                 </>
               ) : (
                 <>
-                  <div className="w-20 h-20 bg-primary-container/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <span className="material-symbols-outlined text-primary text-4xl">upload_file</span>
+                  <div className="w-16 h-16 md:w-20 md:h-20 bg-primary-container/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <span className="material-symbols-outlined text-primary text-3xl md:text-4xl">upload_file</span>
                   </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface mb-2">Upload Your Resume</h3>
+                  <h3 className="font-headline text-lg md:text-xl font-bold text-on-surface mb-2">Upload Your Resume</h3>
                   <p className="text-on-surface-variant text-sm mb-6 max-w-md mx-auto">Drag and drop your PDF, DOC, or TXT file here, or click to browse. Max 5MB.</p>
                   <button className="bg-primary text-on-primary px-8 py-3 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform">Browse Files</button>
                 </>

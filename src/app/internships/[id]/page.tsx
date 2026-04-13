@@ -135,7 +135,7 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ id:
   };
 
   if (loading) return (
-    <><Navbar /><main className="max-w-6xl mx-auto px-8 py-12"><div className="animate-pulse space-y-6"><div className="h-10 bg-slate-100 rounded w-1/2" /><div className="h-64 bg-slate-100 rounded-2xl" /><div className="h-40 bg-slate-100 rounded-2xl" /></div></main><Footer /></>
+    <><Navbar /><main className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12"><div className="animate-pulse space-y-6"><div className="h-10 bg-slate-100 rounded w-1/2" /><div className="h-64 bg-slate-100 rounded-2xl" /><div className="h-40 bg-slate-100 rounded-2xl" /></div></main><Footer /></>
   );
 
   if (!internship) return null;
@@ -147,15 +147,15 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ id:
 
       {/* Apply Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6">
-          <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white rounded-[2rem] p-8 max-w-lg w-full shadow-2xl">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 md:p-6">
+          <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white rounded-2xl md:rounded-[2rem] p-6 md:p-8 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="font-headline text-2xl font-bold mb-2">Apply to {internship.title}</h2>
             <p className="text-on-surface-variant text-sm mb-6">{internship.company} • {internship.location}</p>
             <label className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-2">Cover Letter (optional)</label>
             <textarea className="w-full border border-outline-variant/20 rounded-2xl p-4 text-sm resize-none focus:ring-2 focus:ring-primary-fixed outline-none" rows={6} placeholder="Tell them why you're the perfect fit..." value={coverLetter} onChange={e => setCoverLetter(e.target.value)} />
-            <div className="flex gap-4 mt-6">
-              <button onClick={() => setShowModal(false)} className="flex-1 py-3 border border-outline-variant rounded-full font-bold text-sm hover:bg-slate-50 transition-colors">Cancel</button>
-              <button onClick={submitApplication} disabled={applying} className="flex-1 py-3 bg-primary text-white rounded-full font-bold text-sm hover:bg-primary-dim transition-colors disabled:opacity-60">
+            <div className="flex flex-col sm:flex-row gap-4 mt-6">
+              <button onClick={() => setShowModal(false)} className="flex-1 py-3 border border-outline-variant rounded-full font-bold text-sm hover:bg-slate-50 transition-colors order-2 sm:order-1">Cancel</button>
+              <button onClick={submitApplication} disabled={applying} className="flex-1 py-3 bg-primary text-white rounded-full font-bold text-sm hover:bg-primary-dim transition-colors disabled:opacity-60 order-1 sm:order-2">
                 {applying ? 'Submitting...' : 'Submit Application'}
               </button>
             </div>
@@ -163,59 +163,59 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ id:
         </div>
       )}
 
-      <main className="max-w-6xl mx-auto px-8 py-12">
+      <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Link href="/internships" className="inline-flex items-center gap-2 text-sm text-on-surface-variant hover:text-primary transition-colors mb-8 group">
+          <Link href="/internships" className="inline-flex items-center gap-2 text-sm text-on-surface-variant hover:text-primary transition-colors mb-6 md:mb-8 group">
             <span className="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">arrow_back</span>Back to Marketplace
           </Link>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-8">
-              <div className="bg-white rounded-[2rem] p-8 shadow-sm">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 bg-primary-container/20 rounded-2xl flex items-center justify-center text-2xl font-bold text-primary">{internship.company.charAt(0)}</div>
+            <div className="lg:col-span-2 space-y-6 md:space-y-8">
+              <div className="bg-white rounded-2xl md:rounded-[2rem] p-6 md:p-8 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-start justify-between mb-6 gap-4">
+                  <div className="flex items-center gap-4 md:gap-5">
+                    <div className="w-12 h-12 md:w-16 md:h-16 bg-primary-container/20 rounded-xl md:rounded-2xl flex items-center justify-center text-xl md:text-2xl font-bold text-primary">{internship.company.charAt(0)}</div>
                     <div>
-                      <h1 className="font-headline text-3xl font-extrabold text-on-surface">{internship.title}</h1>
-                      <p className="text-on-surface-variant font-medium">{internship.company} • {internship.location}</p>
+                      <h1 className="font-headline text-2xl md:text-3xl font-extrabold text-on-surface leading-tight">{internship.title}</h1>
+                      <p className="text-on-surface-variant font-medium text-sm md:text-base">{internship.company} • {internship.location}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 bg-primary-container/20 px-3 py-1.5 rounded-full">
+                  <div className="flex items-center gap-2 bg-primary-container/20 px-3 py-1.5 rounded-full self-start">
                     <span className="material-symbols-outlined text-primary text-sm">auto_awesome</span>
-                    <span className="text-sm font-bold text-primary">{internship.matchScore}% Match</span>
+                    <span className="text-xs md:text-sm font-bold text-primary">{internship.matchScore}% Match</span>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2 md:gap-3">
                   {[{ icon: 'location_on', text: internship.type }, { icon: 'payments', text: internship.stipend }, { icon: 'schedule', text: internship.duration }, { icon: 'event', text: `Deadline: ${internship.deadline}` }].map(tag => (
-                    <span key={tag.text} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low rounded-full text-xs font-medium text-on-surface-variant">
-                      <span className="material-symbols-outlined text-sm">{tag.icon}</span>{tag.text}
+                    <span key={tag.text} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low rounded-full text-[10px] md:text-xs font-medium text-on-surface-variant">
+                      <span className="material-symbols-outlined text-[14px] md:text-sm">{tag.icon}</span>{tag.text}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-sm">
-                <h2 className="font-headline text-xl font-bold mb-4">About the Role</h2>
-                <p className="text-on-surface-variant leading-relaxed whitespace-pre-line">{internship.description}</p>
+              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm">
+                <h2 className="font-headline text-lg md:text-xl font-bold mb-4">About the Role</h2>
+                <p className="text-on-surface-variant leading-relaxed text-sm md:text-base whitespace-pre-line">{internship.description}</p>
               </div>
 
               {internship.responsibilities.length > 0 && (
-                <div className="bg-white rounded-2xl p-8 shadow-sm">
-                  <h2 className="font-headline text-xl font-bold mb-4">Key Responsibilities</h2>
-                  <ul className="space-y-3">{internship.responsibilities.map(r => <li key={r} className="flex items-start gap-3 text-on-surface-variant"><span className="material-symbols-outlined text-secondary text-sm mt-1">check_circle</span>{r}</li>)}</ul>
+                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm">
+                  <h2 className="font-headline text-lg md:text-xl font-bold mb-4">Key Responsibilities</h2>
+                  <ul className="space-y-3">{internship.responsibilities.map(r => <li key={r} className="flex items-start gap-3 text-sm md:text-base text-on-surface-variant"><span className="material-symbols-outlined text-secondary text-sm mt-1">check_circle</span>{r}</li>)}</ul>
                 </div>
               )}
 
               {internship.requirements.length > 0 && (
-                <div className="bg-white rounded-2xl p-8 shadow-sm">
-                  <h2 className="font-headline text-xl font-bold mb-4">Requirements</h2>
-                  <ul className="space-y-3">{internship.requirements.map(r => <li key={r} className="flex items-start gap-3 text-on-surface-variant"><span className="material-symbols-outlined text-primary text-sm mt-1">arrow_right</span>{r}</li>)}</ul>
+                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm">
+                  <h2 className="font-headline text-lg md:text-xl font-bold mb-4">Requirements</h2>
+                  <ul className="space-y-3">{internship.requirements.map(r => <li key={r} className="flex items-start gap-3 text-sm md:text-base text-on-surface-variant"><span className="material-symbols-outlined text-primary text-sm mt-1">arrow_right</span>{r}</li>)}</ul>
                 </div>
               )}
             </div>
 
             <div className="space-y-6">
-              <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-24">
+              <div className="bg-white rounded-2xl p-6 shadow-sm lg:sticky lg:top-24">
                 {applied ? (
                   <div className="text-center py-4">
                     <span className="material-symbols-outlined text-4xl text-secondary mb-2">check_circle</span>
@@ -242,7 +242,7 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ id:
               {internship.skills.length > 0 && (
                 <div className="bg-white rounded-2xl p-6 shadow-sm">
                   <h3 className="font-bold text-on-surface mb-3">Required Skills</h3>
-                  <div className="flex flex-wrap gap-2">{internship.skills.map(s => <span key={s} className="px-3 py-1 bg-primary-container/20 text-primary text-xs font-bold rounded-full">{s}</span>)}</div>
+                  <div className="flex flex-wrap gap-2">{internship.skills.map(s => <span key={s} className="px-3 py-1 bg-primary-container/20 text-primary text-[10px] md:text-xs font-bold rounded-full">{s}</span>)}</div>
                 </div>
               )}
 

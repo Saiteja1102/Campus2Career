@@ -61,8 +61,8 @@ export default function SignupPage() {
           <p className="text-on-surface-variant text-sm font-medium">Curating your professional future.</p>
         </motion.div>
 
-        <motion.div variants={fadeUp} custom={1} className="glass-panel rounded-[2rem] p-8 md:p-12 shadow-2xl shadow-primary/5">
-          <div className="flex items-center justify-between mb-12 relative px-4">
+        <motion.div variants={fadeUp} custom={1} className="glass-panel rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-12 shadow-2xl shadow-primary/5">
+          <div className="flex items-center justify-between mb-8 md:mb-12 relative px-2 md:px-4">
             <div className="absolute top-1/2 left-0 w-full h-[2px] bg-surface-container-high -translate-y-1/2 z-0" />
             <div className="absolute top-1/2 left-0 w-1/3 h-[2px] bg-primary -translate-y-1/2 z-0 transition-all duration-500" />
             {[

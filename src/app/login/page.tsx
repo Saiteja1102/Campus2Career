@@ -114,7 +114,7 @@ export default function LoginPage() {
           <motion.div
             variants={fadeUp}
             custom={0}
-            className="glass-card rounded-[2rem] p-10 md:p-12 shadow-[0_32px_64px_-10px_rgba(44,47,49,0.06)]"
+            className="glass-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-12 shadow-[0_32px_64px_-10px_rgba(44,47,49,0.06)]"
           >
             <div className="text-center mb-10">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary mb-6 shadow-lg shadow-primary/20">

@@ -145,8 +145,8 @@ export default function RoleSelectionPage() {
             <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
             Welcome, {firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User'}!
           </div>
-          <h1 className="font-headline text-5xl md:text-6xl font-extrabold text-on-surface leading-tight tracking-tight mb-4">
-            Who are you on<br /><span className="text-primary">Campus2Career?</span>
+          <h1 className="font-headline text-3xl md:text-6xl font-extrabold text-on-surface leading-tight tracking-tight mb-4">
+            Who are you on<br /><span className="text-primary text-4xl md:text-6xl">Campus2Career?</span>
           </h1>
           <p className="text-on-surface-variant font-medium text-lg max-w-xl mx-auto">Select your role to access your personalized platform experience.</p>
           {error && <p className="mt-4 text-error text-sm font-medium bg-error-container/20 px-4 py-2 rounded-lg inline-block">{error}</p>}

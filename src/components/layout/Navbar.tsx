@@ -41,10 +41,10 @@ export default function Navbar() {
       transition={{ duration: 0.5 }}
       className="sticky top-0 w-full z-50 bg-white/60 backdrop-blur-xl shadow-sm"
     >
-      <nav className="flex justify-between items-center px-6 md:px-8 py-4 max-w-[1920px] mx-auto">
+      <nav className="flex justify-between items-center px-4 md:px-8 py-4 max-w-[1920px] mx-auto">
         {/* Left section */}
-        <div className="flex items-center gap-8">
-          <Link href="/" className="text-2xl font-bold tracking-tight text-teal-900 font-headline">
+        <div className="flex items-center gap-4 md:gap-8">
+          <Link href="/" className="text-xl md:text-2xl font-bold tracking-tight text-teal-900 font-headline">
             Campus2Career
           </Link>
           <div className="hidden md:flex items-center gap-6">
