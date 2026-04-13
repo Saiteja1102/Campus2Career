@@ -8,7 +8,8 @@ import { useAuthStore } from '@/store/auth-store';
 import { updateUserProfile } from '@/services/user-service';
 import { uploadAvatar, uploadResume } from '@/services/storage-service';
 
-const tabs = ['Profile Details', 'Skills & Resume', 'Security', 'Notifications'];
+const tabs = ['Profile', 'Skills & Resume', 'Security', 'Notifications'];
+const tabIcons = ['person', 'workspace_premium', 'shield', 'notifications'];
 
 export default function SettingsPage() {
   const { firebaseUser, profile, setProfile } = useAuthStore();
@@ -17,6 +18,7 @@ export default function SettingsPage() {
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const resumeInputRef = useRef<HTMLInputElement>(null);
   const [notifPrefs, setNotifPrefs] = useState({
@@ -77,7 +79,6 @@ export default function SettingsPage() {
         location: form.location,
         skills: form.skills ? form.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
       };
-      
       const result = await updateUserProfile(profile.id, updates);
       if (result.success && result.data) {
         setProfile(result.data);
@@ -95,7 +96,6 @@ export default function SettingsPage() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile?.id) return;
-
     setUploading(true);
     try {
       const result = await uploadAvatar(file, profile.id);
@@ -105,9 +105,7 @@ export default function SettingsPage() {
           setProfile(updateResult.data);
           showToast('Profile photo updated! ✓');
         }
-      } else {
-        throw new Error(result.error || 'Upload failed');
-      }
+      } else throw new Error(result.error || 'Upload failed');
     } catch (err) {
       console.error(err);
       showToast('Failed to upload photo.', true);
@@ -118,7 +116,6 @@ export default function SettingsPage() {
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile?.id) return;
-
     setUploading(true);
     try {
       const result = await uploadResume(file, profile.id);
@@ -128,9 +125,7 @@ export default function SettingsPage() {
           setProfile(updateResult.data);
           showToast('Resume uploaded! ✓');
         }
-      } else {
-        throw new Error(result.error || 'Upload failed');
-      }
+      } else throw new Error(result.error || 'Upload failed');
     } catch (err) {
       console.error(err);
       showToast('Failed to upload resume.', true);
@@ -141,106 +136,169 @@ export default function SettingsPage() {
   return (
     <>
       <Navbar />
-      <main className="max-w-6xl mx-auto px-8 py-12 min-h-[calc(100vh-160px)]">
-        {toast && (
-          <div className={`fixed top-6 right-6 px-6 py-3 rounded-2xl shadow-xl z-50 font-bold text-white ${toastError ? 'bg-error' : 'bg-primary'}`}>{toast}</div>
-        )}
 
-        <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-        <input ref={resumeInputRef} type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleResumeUpload} />
+      {/* Toast */}
+      {toast && (
+        <div className={`fixed top-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm ${toastError ? 'bg-error' : 'bg-primary'}`}>
+          {toast}
+        </div>
+      )}
 
-        <div className="mb-12">
-          <h1 className="text-5xl font-extrabold text-on-surface tracking-tight mb-2 font-headline">Settings</h1>
-          <p className="text-on-surface-variant text-lg">Manage your profile and preferences.</p>
+      <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+      <input ref={resumeInputRef} type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleResumeUpload} />
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 min-h-[calc(100vh-160px)]">
+
+        {/* Header */}
+        <div className="mb-6 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight mb-1 font-headline">
+            Settings
+          </h1>
+          <p className="text-on-surface-variant text-sm sm:text-base">Manage your profile and preferences.</p>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-12">
-          <nav className="w-full lg:w-64 flex flex-row lg:flex-col gap-1 overflow-x-auto pb-4 lg:pb-0">
-            {tabs.map((tab, i) => (
-              <button key={tab} onClick={() => setActiveTab(i)} className={`whitespace-nowrap px-6 py-3 rounded-xl text-left font-semibold transition-all ${activeTab === i ? 'bg-white text-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container-low'}`}>{tab}</button>
-            ))}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
+
+          {/* ── Sidebar nav — horizontal scroll on mobile, vertical on lg ── */}
+          <nav className="w-full lg:w-56 shrink-0">
+            {/* Mobile: scrollable pill row */}
+            <div className="flex lg:hidden gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {tabs.map((tab, i) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(i)}
+                  className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 rounded-full text-sm font-semibold transition-all shrink-0
+                    ${activeTab === i
+                      ? 'bg-primary text-white shadow-md shadow-primary/25'
+                      : 'bg-white text-on-surface-variant border border-outline-variant/30'
+                    }`}
+                >
+                  <span className="material-symbols-outlined text-[16px]">{tabIcons[i]}</span>
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop: vertical list */}
+            <div className="hidden lg:flex flex-col gap-1">
+              {tabs.map((tab, i) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(i)}
+                  className={`flex items-center gap-3 px-5 py-3 rounded-xl text-left font-semibold transition-all
+                    ${activeTab === i
+                      ? 'bg-white text-primary shadow-sm'
+                      : 'text-on-surface-variant hover:bg-surface-container-low'
+                    }`}
+                >
+                  <span className={`material-symbols-outlined text-[20px] ${activeTab === i ? 'text-primary' : 'text-on-surface-variant'}`}>
+                    {tabIcons[i]}
+                  </span>
+                  {tab}
+                </button>
+              ))}
+            </div>
           </nav>
 
-          <div className="flex-1 space-y-8">
+          {/* ── Tab content ── */}
+          <div className="flex-1 min-w-0 space-y-6">
+
+            {/* Profile Details */}
             {activeTab === 0 && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm">
-                <div className="flex items-center gap-6 mb-10">
-                  <div className="relative group">
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 shadow-sm">
+
+                {/* Avatar + name row */}
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-8">
+                  <div className="relative group shrink-0">
                     {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="Avatar" className="w-24 h-24 rounded-full object-cover" />
+                      <img src={profile.avatar_url} alt="Avatar" className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover" />
                     ) : (
-                      <div className="w-24 h-24 rounded-full bg-primary-container flex items-center justify-center text-4xl font-bold text-primary">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-primary-container flex items-center justify-center text-3xl sm:text-4xl font-bold text-primary">
                         {(form.full_name || 'U').charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <button 
+                    <button
                       onClick={() => avatarInputRef.current?.click()}
                       disabled={uploading}
                       className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                     >
-                      <span className="material-symbols-outlined text-white">photo_camera</span>
+                      <span className="material-symbols-outlined text-white text-xl">photo_camera</span>
                     </button>
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-bold text-on-surface">{form.full_name || 'Your Name'}</h2>
-                    <p className="text-on-surface-variant">{form.email}</p>
-                    <p className="text-xs text-primary mt-1 capitalize">{profile?.role || 'User'}</p>
+                  <div className="text-center sm:text-left">
+                    <h2 className="text-xl sm:text-2xl font-bold text-on-surface">{form.full_name || 'Your Name'}</h2>
+                    <p className="text-on-surface-variant text-sm">{form.email}</p>
+                    <span className="inline-block mt-1 px-3 py-0.5 bg-primary-container/30 text-primary text-xs font-bold rounded-full capitalize">
+                      {profile?.role || 'User'}
+                    </span>
+                    <button
+                      onClick={() => avatarInputRef.current?.click()}
+                      disabled={uploading}
+                      className="block sm:hidden mt-2 text-xs text-primary font-bold underline underline-offset-2"
+                    >
+                      {uploading ? 'Uploading…' : 'Change photo'}
+                    </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Full Name</label>
-                    <input className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none" value={form.full_name} onChange={e => set('full_name', e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Email (read-only)</label>
-                    <input className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 outline-none opacity-60" value={form.email} readOnly />
-                  </div>
-                  <div className="space-y-2 md:col-span-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Bio</label>
-                    <textarea className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none resize-none" rows={4} placeholder="Tell employers about yourself..." value={form.bio} onChange={e => set('bio', e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">University</label>
-                    <input className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none" placeholder="Stanford University" value={form.university} onChange={e => set('university', e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Location</label>
-                    <input className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none" placeholder="San Francisco, CA" value={form.location} onChange={e => set('location', e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Degree</label>
-                    <input className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none" placeholder="B.S. Computer Science" value={form.degree} onChange={e => set('degree', e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Graduation Year</label>
-                    <select className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none appearance-none" value={form.graduation_year} onChange={e => set('graduation_year', e.target.value)}>
+
+                {/* Form grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <Field label="Full Name">
+                    <input className={inputCls} value={form.full_name} onChange={e => set('full_name', e.target.value)} placeholder="Your full name" />
+                  </Field>
+                  <Field label="Email (read-only)">
+                    <input className={`${inputCls} opacity-60`} value={form.email} readOnly />
+                  </Field>
+                  <Field label="Phone" className="sm:col-span-1">
+                    <input className={inputCls} value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+91 98765 43210" />
+                  </Field>
+                  <Field label="Location">
+                    <input className={inputCls} value={form.location} onChange={e => set('location', e.target.value)} placeholder="San Francisco, CA" />
+                  </Field>
+                  <Field label="Bio" className="sm:col-span-2">
+                    <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Tell employers about yourself…" value={form.bio} onChange={e => set('bio', e.target.value)} />
+                  </Field>
+                  <Field label="University">
+                    <input className={inputCls} value={form.university} onChange={e => set('university', e.target.value)} placeholder="Stanford University" />
+                  </Field>
+                  <Field label="Degree">
+                    <input className={inputCls} value={form.degree} onChange={e => set('degree', e.target.value)} placeholder="B.S. Computer Science" />
+                  </Field>
+                  <Field label="Graduation Year">
+                    <select className={`${inputCls} appearance-none`} value={form.graduation_year} onChange={e => set('graduation_year', e.target.value)}>
                       <option value="">Select year</option>
                       {[2024, 2025, 2026, 2027, 2028, 2029].map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
-                  </div>
+                  </Field>
                 </div>
-                <div className="flex items-center justify-end gap-4 pt-8 border-t mt-8">
-                  <button onClick={handleSave} disabled={saving} className="px-10 py-4 bg-primary text-on-primary rounded-full font-bold shadow-xl shadow-primary/20 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60">
-                    {saving ? 'Saving...' : 'Save Changes'}
+
+                <div className="flex justify-end pt-6 mt-2 border-t border-outline-variant/20">
+                  <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="w-full sm:w-auto px-8 py-3.5 bg-primary text-on-primary rounded-full font-bold shadow-lg shadow-primary/20 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60"
+                  >
+                    {saving ? 'Saving…' : 'Save Changes'}
                   </button>
                 </div>
               </motion.div>
             )}
 
+            {/* Skills & Resume */}
             {activeTab === 1 && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-                <div className="bg-white rounded-[2rem] p-8 shadow-sm">
-                  <h2 className="font-bold text-xl text-on-surface mb-6">Skills</h2>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Your Skills (comma separated)</label>
-                    <input 
-                      className="w-full bg-surface-container-low border-none rounded-xl px-5 py-3 focus:ring-2 focus:ring-primary-fixed outline-none" 
-                      placeholder="React, TypeScript, Figma, Python..."
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+                {/* Skills */}
+                <div className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 shadow-sm">
+                  <h2 className="font-bold text-lg sm:text-xl text-on-surface mb-5">Skills</h2>
+                  <Field label="Your Skills (comma separated)">
+                    <input
+                      className={inputCls}
+                      placeholder="React, TypeScript, Figma, Python…"
                       value={form.skills}
                       onChange={e => set('skills', e.target.value)}
                     />
-                  </div>
+                  </Field>
                   {form.skills && (
                     <div className="flex flex-wrap gap-2 mt-4">
                       {form.skills.split(',').map(s => s.trim()).filter(Boolean).map(skill => (
@@ -248,78 +306,94 @@ export default function SettingsPage() {
                       ))}
                     </div>
                   )}
-                  <button onClick={handleSave} disabled={saving} className="mt-6 px-8 py-3 bg-primary text-white rounded-full font-bold disabled:opacity-60">
-                    {saving ? 'Saving...' : 'Save Skills'}
+                  <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="mt-6 w-full sm:w-auto px-8 py-3 bg-primary text-white rounded-full font-bold disabled:opacity-60"
+                  >
+                    {saving ? 'Saving…' : 'Save Skills'}
                   </button>
                 </div>
 
-                <div className="bg-white rounded-[2rem] p-8 shadow-sm">
-                  <h2 className="font-bold text-xl text-on-surface mb-6">Resume</h2>
+                {/* Resume */}
+                <div className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 shadow-sm">
+                  <h2 className="font-bold text-lg sm:text-xl text-on-surface mb-5">Resume</h2>
                   {profile?.resume_url ? (
-                    <div className="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-surface-container-low rounded-xl">
                       <div className="flex items-center gap-3">
-                        <span className="material-symbols-outlined text-primary">description</span>
+                        <span className="material-symbols-outlined text-primary text-3xl">description</span>
                         <div>
                           <p className="font-bold text-on-surface">Resume uploaded</p>
-                          <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">View resume</a>
+                          <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">
+                            View resume ↗
+                          </a>
                         </div>
                       </div>
-                      <button onClick={() => resumeInputRef.current?.click()} disabled={uploading} className="px-4 py-2 bg-surface-container text-on-surface rounded-full text-sm font-bold hover:bg-surface-container-high">
-                        Replace
+                      <button
+                        onClick={() => resumeInputRef.current?.click()}
+                        disabled={uploading}
+                        className="w-full sm:w-auto px-5 py-2 bg-surface-container text-on-surface rounded-full text-sm font-bold hover:bg-surface-container-high transition-colors"
+                      >
+                        {uploading ? 'Uploading…' : 'Replace'}
                       </button>
                     </div>
                   ) : (
-                    <div 
+                    <div
                       onClick={() => resumeInputRef.current?.click()}
                       className="border-2 border-dashed border-primary-container rounded-xl p-8 text-center cursor-pointer hover:bg-primary-container/5 transition-colors"
                     >
-                      <span className="material-symbols-outlined text-4xl text-primary mb-2">upload_file</span>
+                      <span className="material-symbols-outlined text-4xl text-primary block mb-2">upload_file</span>
                       <p className="font-bold text-on-surface">Upload your resume</p>
-                      <p className="text-sm text-on-surface-variant">PDF, DOC, or DOCX (max 5MB)</p>
+                      <p className="text-sm text-on-surface-variant mt-1">PDF, DOC, or DOCX · max 5 MB</p>
                     </div>
                   )}
                 </div>
               </motion.div>
             )}
 
+            {/* Security */}
             {activeTab === 2 && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-[2rem] p-8 shadow-sm space-y-6">
-                <h2 className="font-bold text-xl text-on-surface">Security Settings</h2>
-                <div className="bg-surface-container-low p-6 rounded-2xl flex items-center justify-between">
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 shadow-sm space-y-5">
+                <h2 className="font-bold text-lg sm:text-xl text-on-surface">Security Settings</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 bg-surface-container-low rounded-2xl">
                   <div>
                     <p className="font-bold text-on-surface">Connected Email</p>
-                    <p className="text-sm text-on-surface-variant">{firebaseUser?.email}</p>
+                    <p className="text-sm text-on-surface-variant break-all">{firebaseUser?.email}</p>
                   </div>
-                  <span className="px-3 py-1 bg-secondary-container text-on-secondary-container text-xs font-bold rounded-full">
-                    {firebaseUser?.emailVerified ? 'Verified' : 'Unverified'}
+                  <span className={`self-start sm:self-auto px-3 py-1 text-xs font-bold rounded-full shrink-0
+                    ${firebaseUser?.emailVerified ? 'bg-secondary-container text-on-secondary-container' : 'bg-error-container text-on-error-container'}`}>
+                    {firebaseUser?.emailVerified ? '✓ Verified' : 'Unverified'}
                   </span>
                 </div>
-                <div className="bg-primary-container/10 p-6 rounded-2xl">
+                <div className="p-4 sm:p-5 bg-primary-container/10 rounded-2xl">
                   <p className="font-bold text-on-surface mb-1">Authentication Provider</p>
                   <p className="text-sm text-on-surface-variant">
-                    {firebaseUser?.providerData?.[0]?.providerId === 'google.com' ? 'Google Sign-In' : 'Email & Password'}
+                    {firebaseUser?.providerData?.[0]?.providerId === 'google.com' ? '🔵 Google Sign-In' : '🔒 Email & Password'}
                   </p>
                 </div>
               </motion.div>
             )}
 
+            {/* Notifications */}
             {activeTab === 3 && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-[2rem] p-8 shadow-sm space-y-6">
-                <h2 className="font-bold text-xl text-on-surface">Notification Preferences</h2>
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 shadow-sm space-y-2">
+                <h2 className="font-bold text-lg sm:text-xl text-on-surface mb-4">Notification Preferences</h2>
                 {[
-                  { key: 'newMatches' as const, label: 'New internship matches', desc: 'Get notified when AI finds internships matching your profile' },
+                  { key: 'newMatches' as const, label: 'New internship matches', desc: 'AI finds internships that match your profile' },
                   { key: 'applicationUpdates' as const, label: 'Application updates', desc: 'Status changes on your applications' },
                   { key: 'assignmentReminders' as const, label: 'Assignment reminders', desc: 'Faculty assignment due date alerts' },
                   { key: 'weeklyDigest' as const, label: 'Weekly digest', desc: 'Summary of your activity and recommendations' },
                 ].map((n) => (
-                  <div key={n.label} className="flex items-center justify-between py-4 border-b border-outline-variant/10 last:border-0">
-                    <div>
-                      <p className="font-semibold text-on-surface">{n.label}</p>
-                      <p className="text-sm text-on-surface-variant">{n.desc}</p>
+                  <div key={n.label} className="flex items-center justify-between gap-4 py-4 border-b border-outline-variant/10 last:border-0">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-on-surface text-sm sm:text-base">{n.label}</p>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-snug">{n.desc}</p>
                     </div>
                     <button
                       onClick={() => setNotifPrefs(prev => ({ ...prev, [n.key]: !prev[n.key] }))}
-                      className={`w-12 h-6 rounded-full relative transition-colors ${notifPrefs[n.key] ? 'bg-primary' : 'bg-slate-300'}`}
+                      className={`w-12 h-6 rounded-full relative transition-colors shrink-0 ${notifPrefs[n.key] ? 'bg-primary' : 'bg-slate-300'}`}
                       aria-label={`Toggle ${n.label}`}
                     >
                       <div className={`absolute top-[2px] w-5 h-5 bg-white rounded-full shadow transition-transform ${notifPrefs[n.key] ? 'translate-x-6' : 'translate-x-0.5'}`} />
@@ -328,10 +402,23 @@ export default function SettingsPage() {
                 ))}
               </motion.div>
             )}
+
           </div>
         </div>
       </main>
       <Footer />
     </>
+  );
+}
+
+/* ── Helpers ─────────────────────────────────────────── */
+const inputCls = 'w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm sm:text-base focus:ring-2 focus:ring-primary/30 outline-none';
+
+function Field({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`space-y-1.5 ${className}`}>
+      <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{label}</label>
+      {children}
+    </div>
   );
 }
